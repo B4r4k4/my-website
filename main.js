@@ -5,6 +5,7 @@
 const { gsap, ScrollTrigger, ScrambleTextPlugin, Lenis, Flickity } = window;
 gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
 window.__booted = true;
+document.documentElement.classList.replace('no-js', 'js'); // booted after the 7 s fallback on a slow network: restore the full page
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -143,6 +144,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 const hero = $('#hero'), boot = $('#boot');
 function placeBoot() {
   const vw = hero.clientWidth, vh = hero.clientHeight;
+  if (!vw || !vh) return; // not laid out yet (slow phone load): the observer below places it once it is
   const s = Math.max(vw / 1920, vh / 1080);
   const ox = (vw - 1920 * s) / 2, oy = (vh - 1080 * s) / 2;
   Object.assign(boot.style, {
@@ -153,6 +155,7 @@ function placeBoot() {
 }
 placeBoot();
 addEventListener('resize', placeBoot);
+if ('ResizeObserver' in window) new ResizeObserver(placeBoot).observe(hero);
 const BOOT_LINES = ['> booting secure ai...', '> loading m.elmubarak...', '> ready.'];
 let bootGen = 0;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -289,6 +292,7 @@ function returnToHero() {
     gsap.to(lines, { xPercent: 0, duration: reduced ? 0 : 1.5, ease: 'power4.out' });
     gsap.to([corner, skip, hair], { autoAlpha: 1, duration: 0.8 });
     decode(corner);
+    placeBoot();
     gsap.to(boot, { autoAlpha: 1, duration: 0.4 });
     typeBoot();
     toIdle();
@@ -557,7 +561,7 @@ let loaded3D = false;
 function load3D() {
   if (loaded3D) return;
   loaded3D = true;
-  const run = () => import('./scene3d.js?v=4')
+  const run = () => import('./scene3d.js?v=5')
     .then((m) => m.initScene({ canvas: $('#gl'), stage: $('#stage'), getP: () => P, isMobile: () => mobile, reduced }))
     .catch((err) => console.warn('3D scene unavailable:', err));
   if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 200);
