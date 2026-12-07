@@ -1,0 +1,9 @@
+# Uncompressed source videos (kept locally only)
+_originals/
+# claude.ai build output (regenerate with: node tools/build-artifact.cjs)
+artifact/
+# Superseded by assets/pc-model.js and the WebP screenshots
+assets/pc.glb
+assets/work/*.png
+assets/work/*.jpg
+assets/me.jpg
