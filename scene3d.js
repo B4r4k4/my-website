@@ -161,8 +161,12 @@ function floppyLabel() {
 
 export async function initScene({ canvas, stage, getP, isMobile, reduced }) {
   await document.fonts.load(`700 42px ${FONT}`).catch(() => {});
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // Phones: render at 1.5x at most (a 3x screen would otherwise draw 4x the pixels), and skip MSAA on
+  // dense screens where it is barely visible. If frames still run slow, the resolution steps down to 1x.
+  const mob = isMobile();
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mob || devicePixelRatio < 2, alpha: true, powerPreference: 'high-performance' });
+  let dpr = Math.min(devicePixelRatio, mob ? 1.5 : 2);
+  renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -275,7 +279,7 @@ export async function initScene({ canvas, stage, getP, isMobile, reduced }) {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(stage);
 
   const st = { ...sample(-1), f: 0, c: 0 };
-  let last = performance.now(), drawAcc = 1;
+  let last = performance.now(), drawAcc = 1, slowT = 0, slowN = 0;
   function frame(tNow) {
     requestAnimationFrame(frame);
     const dt = Math.min(64, tNow - last);
@@ -283,6 +287,14 @@ export async function initScene({ canvas, stage, getP, isMobile, reduced }) {
     if (!visible) return;
     const t = tNow / 1000;
     const P = getP();
+    // The computer is still off-screen while the statement is shown (P < 0): draw nothing yet.
+    if (P < -0.05) return;
+    // Adaptive resolution: over each ~1.5 s of drawn frames, if they average slower than ~40 fps, lower it.
+    slowT += dt; slowN++;
+    if (slowT > 1500) {
+      if (slowT / slowN > 25 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); }
+      slowT = 0; slowN = 0;
+    }
     const k = 1 - Math.pow(1 - 0.085, dt / 16.7);
     const k2 = 1 - Math.pow(1 - 0.085 * 1.3, dt / 16.7);
     const tg = sample(P);
@@ -314,7 +326,7 @@ export async function initScene({ canvas, stage, getP, isMobile, reduced }) {
     glow.intensity = 0.45 + 0.1 * Math.sin(7 * t) + screenTex.glitch * 0.8;
 
     drawAcc += dt;
-    if (drawAcc > 41) { drawAcc = 0; screenTex.draw(t); }
+    if (drawAcc > (mob ? 66 : 41)) { drawAcc = 0; screenTex.draw(t); } // each redraw re-uploads the screen texture
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);

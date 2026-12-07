@@ -91,7 +91,8 @@ let mx = -200, my = -200, bx = -200, by = -200, bubbleText = null, bubbleOff = f
 addEventListener('pointermove', (e) => {
   mx = e.clientX; my = e.clientY;
   const t = e.target.closest && e.target.closest('[data-cursor-bubble-text]');
-  setBubble(t && !t.hidden ? t.dataset.cursorBubbleText : null);
+  const off = t && t.id === 'carousel' && !t.classList.contains('flickity-enabled'); // narrow window: plain list, nothing to drag
+  setBubble(t && !t.hidden && !off ? t.dataset.cursorBubbleText : null);
 }, { passive: true });
 function setBubble(text) {
   if (bubbleOff) text = null;
@@ -415,7 +416,8 @@ mm.add('(max-width: 990px)', () => {
   panels.forEach((p) => trackIn.appendChild(p));
   gsap.timeline({ scrollTrigger: entryTrigger })
     .fromTo(track, { yPercent: 100 }, { yPercent: 0, ease: 'power1.out', duration: 1 }, 0)
-    .fromTo(about, { autoAlpha: 1, filter: 'blur(0em)', scale: 1 }, { autoAlpha: 0, filter: 'blur(0.5em)', scale: 0.8, ease: 'none', duration: 0.75 }, 0)
+    // No blur on phones: blurring a full-screen glowing text layer on every scroll frame is the costliest step there.
+    .fromTo(about, { autoAlpha: 1, scale: 1, yPercent: 0 }, { autoAlpha: 0, scale: 0.8, yPercent: -6, ease: 'none', duration: 0.75 }, 0)
     .fromTo(sceneEl, { xPercent: -100 }, { xPercent: 0, ease: 'power1.out', duration: 1 }, 0);
   return () => {
     mobile = false;
@@ -511,6 +513,31 @@ car.addEventListener('wheel', (e) => {
   }
 }, { passive: false });
 
+/* phones: the carousel is off (CSS), the cards stack vertically. Each card tips up from the
+   floor as it scrolls in (the vertical twin of the desktop rotateY), its screen powers on like a CRT,
+   and its title decodes. Transforms and clip-path only, so it stays cheap on a phone. */
+mm.add('(max-width: 700px)', () => {
+  $$('.card', car).forEach((c) => (c.style.transform = ''));
+  if (reduced) return;
+  $$('.cell', car).forEach((cell) => {
+    const card = cell.firstElementChild, img = $('.poster img', cell), tag = $('.tag', cell), meta = $$('.meta span', cell);
+    gsap.fromTo(card,
+      { rotateX: 38, scale: 0.84, yPercent: 10, transformPerspective: 800 },
+      { rotateX: 0, scale: 1, yPercent: 0, ease: 'none', scrollTrigger: { trigger: cell, start: 'top bottom', end: 'top 45%', scrub: true } });
+    gsap.set([img, tag], { clipPath: 'inset(49.5% 0% 49.5% 0%)', filter: 'brightness(2.6)' });
+    ScrollTrigger.create({
+      trigger: cell, start: 'top 80%', once: true,
+      onEnter: () => {
+        gsap.timeline()
+          .to([img, tag], { clipPath: 'inset(49.5% 0% 49.5% 0%)', duration: 0.12 })
+          .to([img, tag], { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'expo.out' })
+          .to([img, tag], { filter: 'brightness(1)', duration: 0.6, ease: 'power2.out', clearProps: 'filter,clipPath' }, '<0.1');
+        meta.forEach((m) => decode(m, 0.02));
+      },
+    });
+  });
+});
+
 /* ---------------- 3D computer (loaded separately so the page works without it) ---------------- */
 // The files download in the background during the dive (network only, no parsing),
 // and the scene is built after landing, when no video is playing, so nothing freezes mid-animation.
@@ -530,7 +557,7 @@ let loaded3D = false;
 function load3D() {
   if (loaded3D) return;
   loaded3D = true;
-  const run = () => import('./scene3d.js?v=2')
+  const run = () => import('./scene3d.js?v=4')
     .then((m) => m.initScene({ canvas: $('#gl'), stage: $('#stage'), getP: () => P, isMobile: () => mobile, reduced }))
     .catch((err) => console.warn('3D scene unavailable:', err));
   if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 200);
