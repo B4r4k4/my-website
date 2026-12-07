@@ -2,8 +2,7 @@
 _originals/
 # claude.ai build output (regenerate with: node tools/build-artifact.cjs)
 artifact/
-# Superseded by assets/pc-model.js and the WebP screenshots
-assets/pc.glb
+# Superseded by the WebP screenshots
 assets/work/*.png
 assets/work/*.jpg
 assets/me.jpg

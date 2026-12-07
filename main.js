@@ -184,18 +184,26 @@ let timers = [], autoDive = null, doneAt = 0, landFast = false;
 const later = (s, fn) => { const t = gsap.delayedCall(Math.max(0, s), fn); timers.push(t); return t; };
 const clearTimers = () => { timers.forEach((t) => t.kill()); timers = []; };
 const play = (v) => { const p = v.play(); if (p) p.catch(() => {}); };
+// The dive video starts downloading only once the hero loop can play (or after 2.5 s), so the first screen gets the bandwidth.
+function preloadDive() {
+  if (diveV.preload !== 'none') return;
+  diveV.preload = 'auto';
+  diveV.load();
+}
+if (loopV.readyState >= 4) preloadDive();
+else { loopV.addEventListener('canplaythrough', preloadDive, { once: true }); setTimeout(preloadDive, 2500); }
 
 function startScroll(delay = 0) {
   later(delay, () => { lenis.start(); doneAt = now(); heroState = 'done'; });
   if (retV.preload === 'none') { retV.preload = 'auto'; retV.load(); }
-  load3D();
+  gsap.delayedCall(delay + 0.3, load3D);
 }
 function startDive() {
   if (heroState !== 'idle') return;
   heroState = 'diving';
   try { sessionStorage.setItem('mx-seen', '1'); } catch (e) {}
   autoDive && autoDive.kill();
-  load3D();
+  prefetch3D();
   clickL.hidden = true;
   bubbleOff = true; setBubble(null);
   gsap.set(aboutChars, { opacity: 0 });
@@ -504,16 +512,29 @@ car.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 /* ---------------- 3D computer (loaded separately so the page works without it) ---------------- */
-// Loaded once the visitor leaves the hero (or after 6 s), so it does not compete with the videos.
+// The files download in the background during the dive (network only, no parsing),
+// and the scene is built after landing, when no video is playing, so nothing freezes mid-animation.
+let prefetched3D = false;
+function prefetch3D() {
+  if (prefetched3D) return;
+  prefetched3D = true;
+  const cdn = 'https://cdn.jsdelivr.net/npm/three@0.169.0/';
+  [cdn + 'build/three.module.js', cdn + 'examples/jsm/loaders/GLTFLoader.js', cdn + 'examples/jsm/libs/meshopt_decoder.module.js', 'assets/pc.glb']
+    .forEach((href) => {
+      const l = document.createElement('link');
+      l.rel = 'prefetch'; l.href = href; l.crossOrigin = 'anonymous';
+      document.head.appendChild(l);
+    });
+}
 let loaded3D = false;
 function load3D() {
   if (loaded3D) return;
   loaded3D = true;
-  import('./scene3d.js')
+  const run = () => import('./scene3d.js?v=2')
     .then((m) => m.initScene({ canvas: $('#gl'), stage: $('#stage'), getP: () => P, isMobile: () => mobile, reduced }))
     .catch((err) => console.warn('3D scene unavailable:', err));
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 200);
 }
-setTimeout(load3D, 6000);
 ScrollTrigger.create({ trigger: '#work', start: 'top top+=80', end: 'max', toggleClass: { targets: '.nav', className: 'solid' } });
 
 addEventListener('load', () => ScrollTrigger.refresh());

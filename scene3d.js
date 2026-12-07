@@ -243,11 +243,17 @@ export async function initScene({ canvas, stage, getP, isMobile, reduced }) {
     raw.add(bezel, slotM);
     window.__pcModel = { THREE, raw, model: gltf.scene, screen, scene };
   };
-  // The model ships as a base64 script (pc-model.js) so no fetch is needed.
-  import('./assets/pc-model.js')
-    .then(({ default: b64 }) => {
-      const bin = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
-      loader.parse(bin.buffer, '', onModel, (e) => console.warn('Model failed to parse', e));
+  // The binary .glb is fetched directly. Hosts that do not serve .glb (the claude.ai artifact)
+  // fall back to the base64 copy in pc-model.js, which is slower to decode.
+  const loadBin = () => fetch('assets/pc.glb')
+    .then((r) => { if (!r.ok) throw new Error('glb ' + r.status); return r.arrayBuffer(); })
+    .catch(() => import('./assets/pc-model.js').then(({ default: b64 }) => Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)).buffer));
+  loadBin()
+    .then((buf) => loader.parseAsync(buf, ''))
+    .then(async (gltf) => {
+      // Build the shaders off the main thread where the browser allows it, so the first frame does not stall.
+      if (renderer.compileAsync) await renderer.compileAsync(gltf.scene, camera, scene).catch(() => {});
+      onModel(gltf);
     })
     .catch((e) => console.warn('Model failed to load', e));
 

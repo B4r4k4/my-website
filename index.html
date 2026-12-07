@@ -109,8 +109,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
 .stage-wrap{position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#200a02}
 .crt-bg{position:absolute;inset:0;background:url(assets/crt-screen.webp) center/cover no-repeat}
-.crt-bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);mix-blend-mode:multiply;animation:roll 7s linear infinite}
-@keyframes roll{to{background-position:0 160px}}
+/* Scan lines roll by moving a taller layer with transform (GPU only, no repaint). Black lines darken the same with or without multiply. */
+.crt-bg::after{content:"";position:absolute;left:0;right:0;top:-160px;bottom:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);will-change:transform;animation:roll 7s linear infinite}
+@keyframes roll{to{transform:translate3d(0,160px,0)}}
 .flicker{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,120,40,.12),transparent 60%);animation:flick 3.2s infinite;pointer-events:none}
 @keyframes flick{0%,100%{opacity:.85}47%{opacity:1}49%{opacity:.7}52%{opacity:1}}
 .about{position:absolute;inset:0;display:grid;place-items:center;padding:0 var(--pad);z-index:2}
@@ -301,7 +302,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
   <a class="skip" href="#about" data-d=".03" data-enter data-hover-scramble>SKIP INTRO <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
   <div class="hairline"></div>
   <div class="dive">
-    <video class="dive-v" muted playsinline preload="auto" data-v="dive"></video>
+    <video class="dive-v" muted playsinline preload="none" data-v="dive"></video>
     <video class="ret-v" muted playsinline preload="none" data-v="return"></video>
     <div class="shade"></div>
   </div>
@@ -432,6 +433,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/flickity@2.2.1/dist/flickity.pkgd.min.js"></script>
-<script defer src="main.js"></script>
+<!-- Bump ?v= in both places (here and the scene3d import in main.js) on every change: signera.org lets browsers keep .js for 4 hours. -->
+<script defer src="main.js?v=2"></script>
 </body>
 </html>

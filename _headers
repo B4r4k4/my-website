@@ -1,0 +1,7 @@
+# Cloudflare Pages response headers.
+# Media rarely changes, so browsers may keep it for 7 days. A changed file needs a new name to reach returning visitors sooner.
+/assets/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/*.woff2
+  Content-Type: font/woff2
