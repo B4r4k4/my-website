@@ -23,6 +23,8 @@ setVh();
 addEventListener('resize', setVh);
 
 /* ---------------- text splitting + binary decode ---------------- */
+// Arabic letters join, so an Arabic word decodes as one unit; Latin decodes letter by letter.
+const ARABIC = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
 function split(el) {
   if (el._chars) return el._chars;
   const chars = [];
@@ -35,7 +37,7 @@ function split(el) {
           if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; }
           const w = document.createElement('span');
           w.className = 'w';
-          for (const ch of p) {
+          for (const ch of ARABIC.test(p) ? [p] : p) {
             const c = document.createElement('span');
             c.className = 'c';
             c.dataset.o = ch;
@@ -46,7 +48,8 @@ function split(el) {
           frag.appendChild(w);
         });
         n.replaceWith(frag);
-      } else if (n.nodeType === 1 && !(n instanceof SVGElement) && n.tagName !== 'BR') walk(n);
+      } else if (n.nodeType === 1 && n.classList.contains('w')) chars.push(...n.children); // already split
+      else if (n.nodeType === 1 && !(n instanceof SVGElement) && n.tagName !== 'BR') walk(n);
     });
   };
   walk(el);
@@ -63,6 +66,7 @@ function showAll(chars) {
 }
 function decode(el, S = +el.dataset.d || 0.02, o = {}) {
   const chars = split(el);
+  el._shown = true;
   if (reduced) return showAll(chars);
   gsap.killTweensOf(chars);
   gsap.set(chars, { opacity: 0 });
@@ -147,8 +151,10 @@ function placeBoot() {
   if (!vw || !vh) return; // not laid out yet (slow phone load): the observer below places it once it is
   const s = Math.max(vw / 1920, vh / 1080);
   const ox = (vw - 1920 * s) / 2, oy = (vh - 1080 * s) / 2;
+  const rtl = document.documentElement.dir === 'rtl'; // Arabic lines hang from the screen's right edge
   Object.assign(boot.style, {
-    left: ox + (790 + 30) * s + 'px',
+    left: ox + (rtl ? 1125 : 790 + 30) * s + 'px',
+    transform: rtl ? 'translateX(-100%)' : '',
     top: oy + (368 + 40) * s + 'px',
     fontSize: Math.max(7, 19 * s) + 'px',
   });
@@ -156,7 +162,7 @@ function placeBoot() {
 placeBoot();
 addEventListener('resize', placeBoot);
 if ('ResizeObserver' in window) new ResizeObserver(placeBoot).observe(hero);
-const BOOT_LINES = ['> booting secure ai...', '> loading m.elmubarak...', '> ready.'];
+const T = (k, fallback) => (window.I18N && I18N.s(k)) || fallback;
 let bootGen = 0;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function renderBoot(lines) {
@@ -165,6 +171,7 @@ function renderBoot(lines) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function typeBoot() {
   const g = ++bootGen;
+  const BOOT_LINES = T('boot', ['> booting secure ai...', '> loading m.elmubarak...', '> ready.']);
   if (reduced) { renderBoot(BOOT_LINES); return; }
   const done = [];
   for (const line of BOOT_LINES) {
@@ -182,7 +189,7 @@ async function typeBoot() {
 /* ---------------- hero: dive in, come back ---------------- */
 const loopWrap = $('.loop'), loopV = $('.loop-v'), diveWrap = $('.dive'), diveV = $('.dive-v'), retV = $('.ret-v'), shade = $('.shade');
 const clickL = $('.click-layer'), lines = $$('.hl-line'), corner = $('.corner'), skip = $('.skip'), hair = $('.hairline');
-const aboutT = $('.about-t'), aboutChars = split(aboutT);
+const aboutT = $('.about-t'), aboutChars = () => split(aboutT); // re-split after a language switch
 let heroState = 'loading'; // loading | idle | diving | landing | done | returning
 let timers = [], autoDive = null, doneAt = 0, landFast = false;
 const later = (s, fn) => { const t = gsap.delayedCall(Math.max(0, s), fn); timers.push(t); return t; };
@@ -210,10 +217,10 @@ function startDive() {
   prefetch3D();
   clickL.hidden = true;
   bubbleOff = true; setBubble(null);
-  gsap.set(aboutChars, { opacity: 0 });
+  gsap.set(aboutChars(), { opacity: 0 });
   if (reduced) {
     gsap.to(hero, { autoAlpha: 0, duration: 0.6, onComplete: hideHero });
-    later(0.6, () => { showAll(aboutChars); });
+    later(0.6, () => { showAll(aboutChars()); });
     startScroll(0.6);
     return;
   }
@@ -236,7 +243,7 @@ function land(fast) {
   heroState = 'landing';
   clearTimers();
   if (fast) {
-    showAll(aboutChars);
+    showAll(aboutChars());
     gsap.to(hero, { autoAlpha: 0, duration: 0.8, ease: 'power2.inOut', onComplete: hideHero });
     startScroll(0);
   } else {
@@ -259,7 +266,7 @@ function skipIntro() {
   bubbleOff = true; setBubble(null);
   gsap.to([loopWrap, ...lines, corner, skip, hair, boot], { autoAlpha: 0, duration: 1, ease: 'power4.inOut' });
   gsap.to(hero, { autoAlpha: 0, duration: 1, ease: 'power4.inOut', onComplete: hideHero });
-  showAll(aboutChars);
+  showAll(aboutChars());
   gsap.fromTo(aboutT, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1, ease: 'power4.inOut' });
   startScroll(0);
 }
@@ -398,7 +405,7 @@ function enterPage() {
     .to(ld, { opacity: 1, duration: 0.3 }, 0)
     .to(n, { v: 100, duration: 0.95, ease: 'power1.inOut', onUpdate: () => (num.textContent = Math.round(n.v) + '%') }, 0.05)
     .to(segs, { opacity: 1, duration: 0.001, stagger: 0.034 }, 0.12)
-    .to(word, { duration: 0.5, scrambleText: { text: 'Booting secure AI ...', speed: 0.8 } }, 0.5)
+    .to(word, { duration: 0.5, scrambleText: { text: T('loading', 'Booting secure AI ...'), speed: 0.8 } }, 0.5)
     .to(ld, { scale: 0.5, duration: 0.5, ease: 'power4.in' }, 1.0)
     .to(loader, { autoAlpha: 0, duration: 0.45, ease: 'power2.inOut' }, 1.2)
     .add(enterPage, 1.2);
@@ -561,11 +568,43 @@ let loaded3D = false;
 function load3D() {
   if (loaded3D) return;
   loaded3D = true;
-  const run = () => import('./scene3d.js?v=5')
+  const run = () => import('./scene3d.js?v=6')
     .then((m) => m.initScene({ canvas: $('#gl'), stage: $('#stage'), getP: () => P, isMobile: () => mobile, reduced }))
     .catch((err) => console.warn('3D scene unavailable:', err));
   if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 200);
 }
+/* ---------------- language switch (English / Arabic, in place) ----------------
+   Swaps the copy, then re-splits what changed: text already on screen decodes from binary into
+   the new language; text not reached yet stays hidden and decodes when it scrolls in, as before. */
+const ROOTS = '[data-d],[data-split]';
+function setLang(to) {
+  if (!window.I18N || I18N.lang === to) return;
+  const roots = new Map();
+  I18N.nodes().forEach((el) => {
+    const r = el.closest(ROOTS);
+    if (!r || roots.has(r)) return;
+    const c = r._chars && r._chars[0];
+    roots.set(r, !!c && c.isConnected && +getComputedStyle(c).opacity > 0.5);
+  });
+  I18N.apply(to);
+  roots.forEach((wasShown, r) => {
+    gsap.killTweensOf(r._chars || []);
+    r._chars = null;
+    r._shown = false;
+    split(r);
+    if (wasShown) decode(r);
+  });
+  try { localStorage.setItem('lang', to); } catch (e) {}
+  try { const u = new URL(location.href); u.searchParams.set('lang', to); history.replaceState(null, '', u); } catch (e) {}
+  setBubble(null); // the next pointer move shows the bubble in the new language
+  placeBoot();
+  if (heroState === 'idle') typeBoot();
+  buildMarquee();
+  if (flk.isActive) { flk.resize(); transformCells(); }
+  ScrollTrigger.refresh();
+}
+$('#lang').addEventListener('click', () => setLang(I18N.lang === 'ar' ? 'en' : 'ar'));
+
 ScrollTrigger.create({ trigger: '#work', start: 'top top+=80', end: 'max', toggleClass: { targets: '.nav', className: 'solid' } });
 
 addEventListener('load', () => ScrollTrigger.refresh());

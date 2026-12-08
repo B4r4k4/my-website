@@ -10,6 +10,14 @@
 <link rel="preload" href="assets/sometype-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flickity@2.2.1/dist/flickity.min.css">
 <script>
+  // Language: ?lang= → saved choice → browser language → English. Set before layout so RTL never flashes.
+  (function () {
+    var d = document.documentElement, l = null;
+    try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (l !== 'ar' && l !== 'en') try { l = localStorage.getItem('lang'); } catch (e) {}
+    if (l !== 'ar' && l !== 'en') l = /^ar\b/i.test(navigator.language || '') ? 'ar' : 'en';
+    d.lang = l; d.dir = l === 'ar' ? 'rtl' : 'ltr';
+  })();
   document.documentElement.classList.replace('no-js', 'js');
   // If the main script never boots (CDN blocked, old browser), show the plain page.
   setTimeout(function () { if (!window.__booted) document.documentElement.classList.replace('js', 'no-js'); }, 7000);
@@ -22,6 +30,10 @@
 </script>
 <style>
 @font-face{font-family:"Sometype Mono";src:url(assets/sometype-mono.woff2) format("woff2");font-weight:400 700;font-display:block}
+/* Arabic glyphs only: browsers download these files only when Arabic text is on screen. */
+@font-face{font-family:"Plex Arabic";src:url(assets/plex-arabic-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Plex Arabic";src:url(assets/plex-arabic-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Plex Arabic";src:url(assets/plex-arabic-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF}
 :root{
   --bg:#101010;--mid:#2f2b27;--crt:#4a2410;--accent:#ff8a3d;--text:#f2ede6;
   --dim:rgba(242,237,230,.72);--line:rgba(242,237,230,.2);
@@ -32,7 +44,7 @@
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .lenis.lenis-stopped{overflow:clip}
-body{background:var(--bg);color:var(--text);font-family:"Sometype Mono",ui-monospace,monospace;text-transform:uppercase;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font-family:"Sometype Mono","Plex Arabic",ui-monospace,monospace;text-transform:uppercase;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-transform:inherit;letter-spacing:inherit}
 :focus-visible{outline:1px solid var(--accent);outline-offset:3px}
@@ -49,7 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
 .nav.solid::before{opacity:1}
 .nav-l{display:flex;align-items:center;gap:22px;margin-top:16px}
 .logo{font-weight:700;font-size:clamp(20px,1.85vw,27px);letter-spacing:-.045em;line-height:1}
-.powered{font-size:max(8.5px,.68vw);line-height:1.35;letter-spacing:.04em;border-left:1px solid var(--line);padding-left:22px}
+.powered{font-size:max(8.5px,.68vw);line-height:1.35;letter-spacing:.04em;border-inline-start:1px solid var(--line);padding-inline-start:22px}
 .menu{position:absolute;left:50%;top:0;transform:translateX(-50%)}
 .menu-tab{width:clamp(108px,8.2vw,118px);height:48px;background:var(--bg);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:var(--small);letter-spacing:.04em}
 .burger{width:9px;height:7px;display:flex;flex-direction:column;justify-content:space-between}
@@ -58,6 +70,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
 .menu.open .menu-list{display:block}
 .menu-list a{display:flex;justify-content:space-between;gap:24px;padding:9px 18px;font-size:var(--small);letter-spacing:.04em;white-space:nowrap}
 .menu-list a:hover,.menu-list a:focus-visible{color:var(--accent)}
+.nav-r{display:flex;align-items:flex-start;gap:clamp(16px,1.8vw,28px)}
+.lang{padding-top:22px;font-size:var(--small);letter-spacing:.04em;transition:color .25s}
+.lang:hover{color:var(--accent)}
+.lang[lang=ar]{font-size:calc(var(--small) * 1.2);padding-top:19px}
 .explore{padding-top:22px;font-size:var(--small);letter-spacing:.04em;transition:color .25s}
 .explore:hover{color:var(--accent)}
 .pill{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:45;height:50px;padding:0 26px;display:flex;align-items:center;gap:18px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-size:var(--small);letter-spacing:.04em;white-space:nowrap}
@@ -98,10 +114,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
 .dive{z-index:5;opacity:0;background:#140602;pointer-events:none}
 .dive .ret-v{visibility:hidden}
 .hl{position:absolute;left:0;right:0;top:calc(58px + 3.6vw);z-index:6;font-weight:700;font-size:7.2vw;line-height:.94;letter-spacing:-.055em;pointer-events:none}
-.hl-line{display:block;padding-left:calc(var(--pad) + .2vw);white-space:nowrap}
-.corner{position:absolute;z-index:6;right:calc(var(--pad) + 12px);bottom:calc(86px + 1.6vw);font-size:var(--small);line-height:1.45;letter-spacing:.04em;pointer-events:none}
-.skip{position:absolute;z-index:6;left:var(--pad);bottom:44px;font-size:var(--small);letter-spacing:.04em;transition:color .25s}
-.skip::after{content:"";position:absolute;left:0;right:-40px;bottom:-12px;height:1px;background:var(--text);opacity:.5}
+.hl-line{display:block;padding-inline-start:calc(var(--pad) + .2vw);white-space:nowrap}
+.corner{position:absolute;z-index:6;inset-inline-end:calc(var(--pad) + 12px);bottom:calc(86px + 1.6vw);font-size:var(--small);line-height:1.45;letter-spacing:.04em;pointer-events:none}
+.skip{position:absolute;z-index:6;inset-inline-start:var(--pad);bottom:44px;font-size:var(--small);letter-spacing:.04em;transition:color .25s}
+.skip::after{content:"";position:absolute;inset-inline-start:0;inset-inline-end:-40px;bottom:-12px;height:1px;background:var(--text);opacity:.5}
 .skip:hover{color:var(--accent)}
 .hairline{position:absolute;z-index:6;left:0;right:0;bottom:39px;height:1px;background:var(--line);pointer-events:none}
 
@@ -134,12 +150,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
 .p-kicker{font-size:clamp(12px,1.2vw,17px);letter-spacing:.03em}
 .p-rule{margin-top:18px;display:flex;align-items:center}
 .p-rule::before{content:"";flex:1;height:1px;background:var(--line)}
-.slashes{display:flex;gap:5px;padding-left:14px;background:var(--bg)}
+.slashes{display:flex;gap:5px;padding-inline-start:14px;background:var(--bg)}
 .slashes i{width:clamp(16px,1.5vw,22px);height:clamp(15px,1.55vw,23px);border:2px solid var(--text);transform:skewX(-28deg)}
 .slashes i.on{background:var(--text)}
 .p-scroll{align-self:flex-end;margin-top:calc(7.5 * var(--vh));font-size:var(--small);letter-spacing:.04em;padding:4px 0;transition:color .25s}
 .p-scroll:hover{color:var(--accent)}
-.p-rule2{height:1px;background:var(--line);margin:8px 0 0 4.3vw}
+.p-rule2{height:1px;background:var(--line);margin-top:8px;margin-inline-start:4.3vw}
 .p-grid{display:grid;grid-template-columns:4.3vw 1fr}
 .p-num{font-size:clamp(20px,2.3vw,33px);font-weight:500;margin-top:calc(3.6 * var(--vh) + .4em)}
 .p-word{font-weight:700;font-size:13.4vw;line-height:.86;letter-spacing:-.07em;margin-top:calc(3.6 * var(--vh));white-space:nowrap}
@@ -162,7 +178,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
 .poster{aspect-ratio:960/590;border-radius:12px;border:1px solid rgba(255,138,61,.4);background:#1a1512 center/cover no-repeat;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);position:relative;overflow:hidden}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
 .poster::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),linear-gradient(0deg,rgba(16,16,16,.7),transparent 32%);pointer-events:none}
-.poster .tag{position:absolute;left:16px;bottom:14px;z-index:1;font-size:var(--small);letter-spacing:.06em;color:#ffc48a;text-shadow:0 0 8px rgba(255,90,20,.6)}
+.poster .tag{position:absolute;inset-inline-start:16px;bottom:14px;z-index:1;font-size:var(--small);letter-spacing:.06em;color:#ffc48a;text-shadow:0 0 8px rgba(255,90,20,.6)}
 .meta{display:flex;justify-content:space-between;gap:16px;margin-top:14px;font-size:var(--small);letter-spacing:.06em;color:var(--dim);opacity:0;transition:opacity .4s}
 .cell.is-selected .meta{opacity:1}
 .no-js .carousel,.carousel:not(.flickity-enabled){display:flex;overflow-x:auto;gap:2vw;padding:0 var(--pad)}
@@ -198,7 +214,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
   .powered,.explore-word{display:none}
   .pill{height:44px;gap:14px;padding:0 20px}
   .hl{font-size:12.6vw;top:calc(84px + 4vw)}
-  .corner{right:auto;left:var(--pad);bottom:150px}
+  .corner{inset-inline-end:auto;inset-inline-start:var(--pad);bottom:150px}
   .skip{bottom:100px}
   .hairline{bottom:86px}
   .about{will-change:transform,opacity}
@@ -209,7 +225,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
   .track .panel{flex:0 0 100%;width:100%;margin:0;height:100%;padding:18px var(--pad) 0;border-left:0}
   .track .p-scroll{margin-top:calc(3 * var(--vh))}
   .p-grid{grid-template-columns:9vw 1fr}
-  .p-rule2{margin-left:9vw}
+  .p-rule2{margin-inline-start:9vw}
   .p-word{font-size:20vw;margin-top:calc(2 * var(--vh))}
   .p-copy{margin-top:calc(2.4 * var(--vh))}
   .cr-h{font-size:11vw}
@@ -251,6 +267,39 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
   .skip{bottom:64px}
   .hairline{bottom:52px}
 }
+/* ---------- Arabic (RTL) ----------
+   The 3D stage keeps its sides (computer left, panels right); text, nav, hero and lists mirror. */
+/* Inline-blocks count as neutral characters in bidi, so split Latin words would read backwards in RTL. */
+:root[dir=rtl] .w,:root[dir=rtl] .c{display:inline}
+:root[dir=rtl] .ico.fwd{transform:scaleX(-1)}
+:root[dir=rtl] .loop::after,:root[dir=rtl] .shade{background:
+  linear-gradient(270deg,rgba(10,8,7,.72) 0%,rgba(10,8,7,.25) 42%,rgba(10,8,7,0) 60%),
+  linear-gradient(0deg,rgba(10,8,7,.85) 0%,rgba(10,8,7,0) 30%),
+  linear-gradient(180deg,rgba(10,8,7,.7) 0%,rgba(10,8,7,0) 18%)}
+:root[dir=rtl] .boot{direction:rtl}
+:root[dir=rtl] .track-in{direction:ltr}
+:root[dir=rtl] .track .panel,:root[dir=rtl] .cell{direction:rtl}
+:root[lang=ar] :is(.powered,.menu-tab,.menu-list a,.explore,.pill,.bubble-in,.ld-word,.hl,.corner,.skip,.about-t,.about-hint,.p-kicker,.p-scroll,.p-word,.p-copy,.cr-h,.mq-c span,.poster .tag,.meta,.sec-k,.rows li,.rows b,.stack dl,.ct-big,.ct-links,.foot){letter-spacing:0}
+:root[lang=ar] .hl{font-size:6.6vw;line-height:1.18;top:calc(50px + 2.6vw);word-spacing:-.3em}
+:root[lang=ar] :is(.cr-h,.ct-big,.about-t){word-spacing:-.2em}
+:root[lang=ar] .corner{line-height:1.85}
+:root[lang=ar] .about-t{font-size:3.5vw;line-height:1.5}
+:root[lang=ar] .p-word{line-height:1.05}
+:root[lang=ar] .p-copy{line-height:1.8}
+:root[lang=ar] .cr-h{line-height:1.3}
+:root[lang=ar] .mq-c span{letter-spacing:.02em}
+:root[lang=ar] .rows li,:root[lang=ar] .stack dl{line-height:1.85}
+:root[lang=ar] .rows b{font-size:1.3em}
+:root[lang=ar] .ct-big{line-height:1.3}
+@media (max-width:990px){
+  :root[lang=ar] .hl{font-size:11.4vw;top:calc(80px + 4vw)}
+  :root[lang=ar] .about-t{font-size:6vw}
+}
+@media (max-width:560px){
+  :root[lang=ar] .hl{font-size:13.4vw}
+  :root[lang=ar] .about-t{font-size:7vw}
+  :root[lang=ar] .corner{font-size:11.5px}
+}
 @media (prefers-reduced-motion:reduce){
   .grain,.crt-bg::after,.flicker,.boot .cur,.about-hint{animation:none}
 }
@@ -267,7 +316,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
   <div class="ld">
     <div class="ld-row"><b>M.ELMUBARAK</b><b class="ld-num">0%</b></div>
     <div class="ld-bar"></div>
-    <div class="ld-word">BOOTING ...</div>
+    <div class="ld-word" data-i18n="ldWord">BOOTING ...</div>
   </div>
 </div>
 
@@ -275,25 +324,28 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
 <nav class="nav" aria-label="Main">
   <div class="nav-l">
     <a href="#top" class="logo" data-go="top" data-d=".04" data-enter data-hover-scramble aria-label="Mohammed ElMubarak, home">M.ELMUBARAK</a>
-    <div class="powered" data-d=".0125" data-enter>AI ENGINEER ·<br>SECURE LLM &amp; AGENTIC SYSTEMS</div>
+    <div class="powered" data-d=".0125" data-enter data-i18n="powered">AI ENGINEER ·<br>SECURE LLM &amp; AGENTIC SYSTEMS</div>
   </div>
   <div class="menu" id="menu">
-    <button class="menu-tab" type="button" aria-expanded="false" aria-controls="menu-list"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span data-d=".04" data-enter>MENU</span></button>
+    <button class="menu-tab" type="button" aria-expanded="false" aria-controls="menu-list"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span data-d=".04" data-enter data-i18n="menu">MENU</span></button>
     <div class="menu-list" id="menu-list">
-      <a href="#top" data-go="top" data-split><span>/ HOME</span><span>00</span></a>
-      <a href="#offer" data-go="offer" data-split><span>/ WHAT I BRING</span><span>01</span></a>
-      <a href="#work" data-go="work" data-split><span>/ SELECTED WORK</span><span>02</span></a>
-      <a href="#contact" data-go="contact" data-split><span>/ CONTACT</span><span>03</span></a>
+      <a href="#top" data-go="top" data-split><span data-i18n="m0">/ HOME</span><span>00</span></a>
+      <a href="#offer" data-go="offer" data-split><span data-i18n="m1">/ WHAT I BRING</span><span>01</span></a>
+      <a href="#work" data-go="work" data-split><span data-i18n="m2">/ SELECTED WORK</span><span>02</span></a>
+      <a href="#contact" data-go="contact" data-split><span data-i18n="m3">/ CONTACT</span><span>03</span></a>
     </div>
   </div>
-  <a class="explore" href="#offer" data-go="offer" data-d=".03" data-enter data-hover-scramble><span class="explore-word">EXPLORE </span><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+  <div class="nav-r">
+  <button class="lang" type="button" id="lang"></button>
+  <a class="explore" href="#offer" data-go="offer" data-d=".03" data-enter data-hover-scramble><span class="explore-word" data-i18n="explore">EXPLORE </span><svg class="ico fwd" aria-hidden="true"><use href="#i-right"/></svg></a>
+  </div>
 </nav>
 
 <div class="pill">
-  <span class="pill-label" data-d=".0125" data-enter>GET IN TOUCH:</span>
+  <span class="pill-label" data-d=".0125" data-enter data-i18n="pill">GET IN TOUCH:</span>
   <a href="https://www.linkedin.com/in/mohammed-elmubarak-709b63162" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75V21h-4z"/></svg></a>
-  <a href="mailto:mohamedelmubarak457@gmail.com?subject=Hello%20Mohammed" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></a>
-  <a href="assets/Mohammed-ElMubarak-CV.pdf" download aria-label="Download CV (PDF)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 10v7M9 14l3 3 3-3"/></svg></a>
+  <a href="mailto:mohamedelmubarak457@gmail.com?subject=Hello%20Mohammed" aria-label="Email" class="pl-mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></a>
+  <a href="assets/Mohammed-ElMubarak-CV.pdf" download aria-label="Download CV (PDF)" class="pl-cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 10v7M9 14l3 3 3-3"/></svg></a>
 </div>
 
 <div class="bubble" aria-hidden="true"><div class="bubble-in"><i></i><span class="bubble-t"></span></div></div>
@@ -306,9 +358,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
   </div>
   <div class="boot" id="boot" aria-hidden="true"></div>
   <button class="click-layer" type="button" data-cursor-bubble-text="Click to enter" aria-label="Enter the site"></button>
-  <h1 class="hl" aria-label="Secure AI engineer"><span class="hl-line" data-d=".075" data-enter aria-hidden="true">SECURE AI</span><span class="hl-line" data-d=".075" data-enter aria-hidden="true">ENGINEER</span></h1>
-  <p class="corner" data-d=".0125" data-enter>MOHAMMED ELMUBARAK, RIYADH.<br>LLMS, RAG AND AGENTS THAT<br>SHIP SAFELY INTO PRODUCTION.</p>
-  <a class="skip" href="#about" data-d=".03" data-enter data-hover-scramble>SKIP INTRO <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
+  <h1 class="hl" aria-label="Secure AI engineer"><span class="hl-line" data-d=".075" data-enter aria-hidden="true" data-i18n="hl1">SECURE AI</span><span class="hl-line" data-d=".075" data-enter aria-hidden="true" data-i18n="hl2">ENGINEER</span></h1>
+  <p class="corner" data-d=".0125" data-enter data-i18n="corner">MOHAMMED ELMUBARAK, RIYADH.<br>LLMS, RAG AND AGENTS THAT<br>SHIP SAFELY INTO PRODUCTION.</p>
+  <a class="skip" href="#about" data-d=".03" data-enter data-hover-scramble data-i18n="skip">SKIP INTRO <svg class="ico fwd" aria-hidden="true"><use href="#i-right"/></svg></a>
   <div class="hairline"></div>
   <div class="dive">
     <video class="dive-v" muted playsinline preload="none" data-v="dive"></video>
@@ -330,8 +382,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
       <div class="crt-bg"></div>
       <div class="flicker"></div>
       <div class="about" id="about">
-        <p class="about-t" data-d=".015"><b>M.ELMUBARAK</b> <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg> BUILDS SECURE <svg class="px" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M0 0h8v1H0zM0 7h8v1H0zM0 1h1v6H0zM7 1h1v6H7zM2 2h1v2H2zM5 2h1v2H5zM2 5h4v1H2z"/></svg> AI SYSTEMS <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg> THAT SHIP INTO REAL CLINICS, CLASSROOMS AND TEAMS.</p>
-        <span class="about-hint" aria-hidden="true">SCROLL <svg class="ico"><use href="#i-down"/></svg></span>
+        <p class="about-t" data-d=".015" data-i18n="about"><b>M.ELMUBARAK</b> <svg class="ico fwd" aria-hidden="true"><use href="#i-right"/></svg> BUILDS SECURE <svg class="px" viewBox="0 0 8 8" aria-hidden="true"><path fill="currentColor" d="M0 0h8v1H0zM0 7h8v1H0zM0 1h1v6H0zM7 1h1v6H7zM2 2h1v2H2zM5 2h1v2H5zM2 5h4v1H2z"/></svg> AI SYSTEMS <svg class="ico fwd" aria-hidden="true"><use href="#i-right"/></svg> THAT SHIP INTO REAL CLINICS, CLASSROOMS AND TEAMS.</p>
+        <span class="about-hint" aria-hidden="true" data-i18n="hint">SCROLL <svg class="ico"><use href="#i-down"/></svg></span>
       </div>
       <div class="scene" id="scene"><canvas id="gl" aria-label="A retro computer that loads a CV, shows a logo and takes a coin as you scroll" role="img"></canvas></div>
       <div class="track" id="track"><div class="track-in" id="track-in"></div></div>
@@ -341,44 +393,44 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
       <div class="spacer"></div>
       <div class="how" id="offer">
         <div class="slot"><article class="panel">
-          <div class="p-kicker" data-d=".0125" data-p>/ WHAT I BRING</div>
+          <div class="p-kicker" data-d=".0125" data-p data-i18n="kicker">/ WHAT I BRING</div>
           <div class="p-rule"><span class="slashes" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></div>
-          <button class="p-scroll" type="button" data-d=".03" data-p data-next="2">SCROLL DOWN <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+          <button class="p-scroll" type="button" data-d=".03" data-p data-next="2" data-i18n="pscroll">SCROLL DOWN <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
           <div class="p-rule2"></div>
           <div class="p-grid"><div class="p-num">01</div><div>
-            <h2 class="p-word" data-d=".1" data-p>16YR</h2>
-            <p class="p-copy" data-d=".0125" data-p>IN DATA, SECURITY AND AI. <br>DBA <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg> SOC <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg> AI ENGINEER, SINCE 2010.</p>
+            <h2 class="p-word" data-d=".1" data-p data-i18n="w1">16YR</h2>
+            <p class="p-copy" data-d=".0125" data-p data-i18n="c1">IN DATA, SECURITY AND AI. <br>DBA <svg class="ico fwd" aria-hidden="true"><use href="#i-right"/></svg> SOC <svg class="ico fwd" aria-hidden="true"><use href="#i-right"/></svg> AI ENGINEER, SINCE 2010.</p>
           </div></div>
         </article></div>
         <div class="gap"></div>
         <div class="slot"><article class="panel">
-          <div class="p-kicker" data-d=".0125" data-p>/ WHAT I BRING</div>
+          <div class="p-kicker" data-d=".0125" data-p data-i18n="kicker">/ WHAT I BRING</div>
           <div class="p-rule"><span class="slashes" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
-          <button class="p-scroll" type="button" data-d=".03" data-p data-next="3">SCROLL DOWN <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+          <button class="p-scroll" type="button" data-d=".03" data-p data-next="3" data-i18n="pscroll">SCROLL DOWN <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
           <div class="p-rule2"></div>
           <div class="p-grid"><div class="p-num">02</div><div>
-            <h2 class="p-word" data-d=".1" data-p>129</h2>
-            <p class="p-copy" data-d=".0125" data-p>AUTOMATED TESTS GUARD THE AI <br>FALLBACKS OF A LIVE HEALTHCARE EHR.</p>
+            <h2 class="p-word" data-d=".1" data-p data-i18n="w2">129</h2>
+            <p class="p-copy" data-d=".0125" data-p data-i18n="c2">AUTOMATED TESTS GUARD THE AI <br>FALLBACKS OF A LIVE HEALTHCARE EHR.</p>
           </div></div>
         </article></div>
         <div class="slot"><article class="panel">
-          <div class="p-kicker" data-d=".0125" data-p>/ WHAT I BRING</div>
+          <div class="p-kicker" data-d=".0125" data-p data-i18n="kicker">/ WHAT I BRING</div>
           <div class="p-rule"><span class="slashes" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
-          <button class="p-scroll" type="button" data-d=".03" data-p data-next="4">SCROLL DOWN <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+          <button class="p-scroll" type="button" data-d=".03" data-p data-next="4" data-i18n="pscroll">SCROLL DOWN <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
           <div class="p-rule2"></div>
           <div class="p-grid"><div class="p-num">03</div><div>
-            <h2 class="p-word" data-d=".1" data-p>0.98</h2>
-            <p class="p-copy" data-d=".0125" data-p>AUC FOR BASEER: RETINAL SCREENING <br>WHERE PATIENT IMAGES NEVER LEAVE SITE.</p>
+            <h2 class="p-word" data-d=".1" data-p data-i18n="w3">0.98</h2>
+            <p class="p-copy" data-d=".0125" data-p data-i18n="c3">AUC FOR BASEER: RETINAL SCREENING <br>WHERE PATIENT IMAGES NEVER LEAVE SITE.</p>
           </div></div>
         </article></div>
         <div class="slot"><article class="panel">
-          <div class="p-kicker" data-d=".0125" data-p>/ WHAT I BRING</div>
+          <div class="p-kicker" data-d=".0125" data-p data-i18n="kicker">/ WHAT I BRING</div>
           <div class="p-rule"><span class="slashes" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
-          <button class="p-scroll" type="button" data-d=".03" data-p data-next="work">SCROLL DOWN <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
+          <button class="p-scroll" type="button" data-d=".03" data-p data-next="work" data-i18n="pscroll">SCROLL DOWN <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
           <div class="p-rule2"></div>
           <div class="p-grid"><div class="p-num">04</div><div>
-            <h2 class="p-word" data-d=".1" data-p>SIX</h2>
-            <p class="p-copy" data-d=".0125" data-p>CERTIFICATIONS: PMI-CPMAI, AI-103, <br>AI-900, CEH, SECURITY+, ISC2 CC.</p>
+            <h2 class="p-word" data-d=".1" data-p data-i18n="w4">SIX</h2>
+            <p class="p-copy" data-d=".0125" data-p data-i18n="c4">CERTIFICATIONS: PMI-CPMAI, AI-103, <br>AI-900, CEH, SECURITY+, ISC2 CC.</p>
           </div></div>
         </article></div>
       </div>
@@ -386,24 +438,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
   </div>
 
   <section class="credits" id="work">
-    <h2 class="cr-h" data-d=".06" data-scroll>SELECTED WORK</h2>
-    <div class="marquee" aria-hidden="true"><div class="mq-in"><div class="mq-c">
+    <h2 class="cr-h" data-d=".06" data-scroll data-i18n="work">SELECTED WORK</h2>
+    <div class="marquee" aria-hidden="true" dir="ltr"><div class="mq-in"><div class="mq-c" data-i18n="mq">
       <span>BASEER</span><span class="sl">/</span><span>DCAIA EHR</span><span class="sl">/</span><span>SIGNERA</span><span class="sl">/</span><span>SALAMAH</span><span class="sl">/</span><span>MUJEEB</span><span class="sl">/</span><span>MOOJAZ</span><span class="sl">/</span><span>NATIQ</span><span class="sl">/</span><span>JOBBAT</span><span class="sl">/</span>
     </div></div></div>
-    <div class="carousel flickity-carousel" id="carousel" data-cursor-bubble-text="Drag">
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/qmedops.webp" alt="Q-MedOps quality platform dashboard" loading="lazy" decoding="async" draggable="false"><span class="tag">PATIENT SAFETY · CBAHI</span></div><div class="meta"><span>Q-MEDOPS</span><span>QUALITY PLATFORM</span></div></div></div>
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/baseer-fundus.webp" alt="Retinal fundus photograph analysed by Baseer" loading="lazy" decoding="async" draggable="false"><span class="tag">AUC 0.98 · FEDERATED</span></div><div class="meta"><span>BASEER</span><span>RETINAL SCREENING</span></div></div></div>
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/mujeeb.webp" alt="Mujeeb clinic voice receptionist screen" loading="lazy" decoding="async" draggable="false"><span class="tag">VOICE AGENT · ARABIC</span></div><div class="meta"><span>MUJEEB</span><span>CLINIC RECEPTIONIST</span></div></div></div>
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/salamah.webp" alt="Salamah patient-safety sign-in screen" loading="lazy" decoding="async" draggable="false"><span class="tag">INCIDENTS · RCA · CAPA</span></div><div class="meta"><span>SALAMAH</span><span>PATIENT SAFETY</span></div></div></div>
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/realestate.webp" alt="Real-estate tokenization portal home page" loading="lazy" decoding="async" draggable="false"><span class="tag">SOLIDITY · RWA</span></div><div class="meta"><span>REAL-ESTATE TOKENS</span><span>FINTECH MVP</span></div></div></div>
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/jobbat.webp" alt="Jobbat job-search app cover" loading="lazy" decoding="async" draggable="false"><span class="tag">FLUTTER · PYTHON</span></div><div class="meta"><span>JOBBAT</span><span>GCC JOB SEARCH</span></div></div></div>
+    <div class="carousel flickity-carousel" id="carousel" dir="ltr" data-cursor-bubble-text="Drag">
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/qmedops.webp" alt="Q-MedOps quality platform dashboard" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t1">PATIENT SAFETY · CBAHI</span></div><div class="meta" data-i18n="meta1"><span>Q-MEDOPS</span><span>QUALITY PLATFORM</span></div></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/baseer-fundus.webp" alt="Retinal fundus photograph analysed by Baseer" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t2">AUC 0.98 · FEDERATED</span></div><div class="meta" data-i18n="meta2"><span>BASEER</span><span>RETINAL SCREENING</span></div></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/mujeeb.webp" alt="Mujeeb clinic voice receptionist screen" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t3">VOICE AGENT · ARABIC</span></div><div class="meta" data-i18n="meta3"><span>MUJEEB</span><span>CLINIC RECEPTIONIST</span></div></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/salamah.webp" alt="Salamah patient-safety sign-in screen" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t4">INCIDENTS · RCA · CAPA</span></div><div class="meta" data-i18n="meta4"><span>SALAMAH</span><span>PATIENT SAFETY</span></div></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/realestate.webp" alt="Real-estate tokenization portal home page" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t5">SOLIDITY · RWA</span></div><div class="meta" data-i18n="meta5"><span>REAL-ESTATE TOKENS</span><span>FINTECH MVP</span></div></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/jobbat.webp" alt="Jobbat job-search app cover" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t6">FLUTTER · PYTHON</span></div><div class="meta" data-i18n="meta6"><span>JOBBAT</span><span>GCC JOB SEARCH</span></div></div></div>
     </div>
   </section>
 
   <section class="log" id="log">
     <div>
-      <div class="sec-k"><span data-d=".0125" data-scroll>/ CAREER LOG</span><span data-d=".0125" data-scroll>2010 → NOW</span></div>
-      <ol class="rows">
+      <div class="sec-k"><span data-d=".0125" data-scroll data-i18n="log1">/ CAREER LOG</span><span data-d=".0125" data-scroll data-i18n="log2">2010 → NOW</span></div>
+      <ol class="rows" data-i18n="rows">
         <li><span class="dt">JUL 2025 – NOW</span><div><b>AI ENGINEER</b><span class="co">LEMONADA AI · RIYADH</span><p>Product owner and technical lead for two production platforms and four AI models, including an AI-enabled EHR: voice to SOAP notes, OCR intake, clinical RAG, FHIR/HL7.</p></div></li>
         <li><span class="dt">FEB – APR 2026</span><div><b>TECHNICAL PROJECT ADVISOR</b><span class="co">ETHRA INVEST · REMOTE</span><p>Reviewed architecture, token design, delivery plan and security; governed threat modeling and incident-response requirements.</p></div></li>
         <li><span class="dt">JUL 2024 – JUN 2025</span><div><b>SOC ANALYST &amp; SECURITY ENGINEER</b><span class="co">TAKNIATECH · ABU DHABI</span><p>Incident response and forensics, penetration tests across networks, web, mobile and cloud, NGFW and IDS/IPS, ISO 27001 support.</p></div></li>
@@ -413,8 +465,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
       </ol>
     </div>
     <div class="stack">
-      <div class="sec-k"><span data-d=".0125" data-scroll>/ STACK</span><span data-d=".0125" data-scroll>MSC INFOSEC</span></div>
-      <dl>
+      <div class="sec-k"><span data-d=".0125" data-scroll data-i18n="st1">/ STACK</span><span data-d=".0125" data-scroll data-i18n="st2">MSC INFOSEC</span></div>
+      <dl data-i18n="stack">
         <dt>GENERATIVE AI</dt><dd>LLMs (Claude, GPT-4o, open-weight), RAG, pgvector, agents and multi-agent, MCP, LangGraph, LlamaIndex</dd>
         <dt>MACHINE LEARNING</dt><dd>Computer vision (EfficientNet, U-Net, Grad-CAM), forecasting, ONNX, federated learning, Arabic NLP</dd>
         <dt>AI SECURITY</dt><dd>Threat modeling, prompt-injection defense, guardrails, least-privilege tools, audit logging, OWASP LLM Top 10</dd>
@@ -426,14 +478,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
   </section>
 
   <footer class="contact" id="contact">
-    <div class="sec-k"><span data-d=".0125" data-scroll>/ CONTACT</span><span data-d=".0125" data-scroll>RIYADH · OPEN TO ROLES</span></div>
-    <a class="ct-big" href="mailto:mohamedelmubarak457@gmail.com?subject=Hello%20Mohammed" data-d=".06" data-scroll data-hover-scramble>LET'S BUILD<br>SOMETHING SAFE</a>
+    <div class="sec-k"><span data-d=".0125" data-scroll data-i18n="ct1">/ CONTACT</span><span data-d=".0125" data-scroll data-i18n="ct2">RIYADH · OPEN TO ROLES</span></div>
+    <a class="ct-big" href="mailto:mohamedelmubarak457@gmail.com?subject=Hello%20Mohammed" data-d=".06" data-scroll data-hover-scramble data-i18n="ctBig">LET'S BUILD<br>SOMETHING SAFE</a>
     <div class="ct-links">
       <a href="mailto:mohamedelmubarak457@gmail.com?subject=Hello%20Mohammed">MOHAMEDELMUBARAK457@GMAIL.COM</a>
-      <a href="https://www.linkedin.com/in/mohammed-elmubarak-709b63162" target="_blank" rel="noopener">LINKEDIN <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></a>
-      <a href="assets/Mohammed-ElMubarak-CV.pdf" download>DOWNLOAD CV (PDF) <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></a>
+      <a href="https://www.linkedin.com/in/mohammed-elmubarak-709b63162" target="_blank" rel="noopener" data-i18n="ctLi">LINKEDIN <svg class="ico fwd" aria-hidden="true"><use href="#i-right"/></svg></a>
+      <a href="assets/Mohammed-ElMubarak-CV.pdf" download data-i18n="ctCv">DOWNLOAD CV (PDF) <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></a>
     </div>
-    <div class="foot"><span>© 2026 MOHAMMED ELMUBARAK</span><span>MSC INFORMATION SECURITY · BSC COMPUTER SCIENCE</span></div>
+    <div class="foot" data-i18n="foot"><span>© 2026 MOHAMMED ELMUBARAK</span><span>MSC INFORMATION SECURITY · BSC COMPUTER SCIENCE</span></div>
   </footer>
 </main>
 
@@ -442,7 +494,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/flickity@2.2.1/dist/flickity.pkgd.min.js"></script>
-<!-- Bump ?v= in both places (here and the scene3d import in main.js) on every change: signera.org lets browsers keep .js for 4 hours. -->
-<script defer src="main.js?v=5"></script>
+<!-- Bump ?v= everywhere (i18n.js and main.js here, the scene3d import in main.js) on every change: signera.org lets browsers keep .js for 4 hours. -->
+<script defer src="i18n.js?v=6"></script>
+<script defer src="main.js?v=6"></script>
 </body>
 </html>
