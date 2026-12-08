@@ -184,6 +184,47 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
 .no-js .carousel,.carousel:not(.flickity-enabled){display:flex;overflow-x:auto;gap:2vw;padding:0 var(--pad)}
 .carousel:not(.flickity-enabled) .meta{opacity:1}
 
+/* ---------- case studies (cases.js) ---------- */
+.cs-btn{margin-top:12px;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,138,61,.55);border-radius:999px;padding:8px 14px;font:inherit;font-size:var(--small);letter-spacing:.06em;color:var(--accent);background:transparent;cursor:pointer;transition:background .25s,color .25s}
+.cs-btn:hover,.cs-btn:focus-visible{background:var(--accent);color:var(--bg)}
+.cs-live{border-inline-start:1px solid currentColor;padding-inline-start:8px}
+.cell .cs-btn{opacity:0;transition:opacity .4s,background .25s,color .25s}
+.cell.is-selected .cs-btn,.carousel:not(.flickity-enabled) .cs-btn{opacity:1}
+.cs{margin:auto;width:min(860px,calc(100vw - 2 * var(--pad)));max-height:min(88vh,900px);background:#141210;color:var(--text);border:1px solid rgba(255,138,61,.45);border-radius:14px;padding:0;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 40px 120px -20px rgba(255,90,20,.25);overflow:hidden;display:none;flex-direction:column}
+.cs[open]{display:flex;animation:cs-in .45s cubic-bezier(.16,1,.3,1)}
+.cs::backdrop{background:rgba(8,6,5,.78);backdrop-filter:blur(3px)}
+@keyframes cs-in{from{clip-path:inset(49.5% 0 49.5% 0);filter:brightness(2.4)}to{clip-path:inset(0);filter:none}}
+.cs-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:var(--small);letter-spacing:.06em;color:var(--dim)}
+.cs-nav{display:flex;gap:6px}
+.cs-nav button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--text);font:inherit;cursor:pointer;display:grid;place-items:center}
+.cs-nav button:hover{border-color:var(--accent);color:var(--accent)}
+.cs-body{overflow-y:auto;overscroll-behavior:contain;padding:clamp(20px,3vw,40px)}
+.cs-kind{font-size:var(--small);letter-spacing:.08em;color:var(--accent)}
+.cs-name{font-size:clamp(34px,5vw,64px);line-height:.95;letter-spacing:-.05em;margin-top:8px}
+.cs-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:10px;margin-top:24px}
+.cs-grid{display:grid;gap:22px;margin-top:28px}
+.cs-grid>div{display:grid;grid-template-columns:minmax(110px,11em) 1fr;gap:18px;border-top:1px solid var(--line);padding-top:16px}
+.cs-grid dt,.cs-h{font-size:var(--small);letter-spacing:.08em;color:var(--accent)}
+.cs-grid dd{text-transform:none;letter-spacing:0;line-height:1.6;font-size:clamp(14px,1.05vw,16px);color:var(--text)}
+.cs-grid ul{list-style:none}
+.cs-grid li::before{content:"> ";color:var(--accent)}
+.cs-ba{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+.cs-ba table{width:100%;border-collapse:collapse;margin-top:12px;font-size:clamp(13px,1vw,15px);text-transform:none}
+.cs-ba th,.cs-ba td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line)}
+.cs-ba thead th{font-size:var(--small);color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.cs-ba td.b{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(255,138,61,.6)}
+.cs-ba td.a{color:var(--accent);font-weight:700}
+.cs-demo{display:inline-flex;align-items:center;gap:10px;margin-top:28px;background:var(--accent);color:var(--bg);border-radius:999px;padding:12px 20px;font-size:var(--small);letter-spacing:.06em;font-weight:700}
+.cs-on body{overflow:hidden}
+.words{background:var(--bg);padding:clamp(60px,8vw,120px) var(--pad) 0}
+.tm{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:24px}
+.tm figure{border:1px solid var(--line);border-radius:12px;padding:24px}
+.tm blockquote{text-transform:none;letter-spacing:0;line-height:1.6;font-size:clamp(15px,1.2vw,18px)}
+.tm figcaption{margin-top:18px;font-size:var(--small);letter-spacing:.05em;display:grid;gap:4px}
+.tm figcaption span{color:var(--dim)}
+@media (max-width:700px){.cs-grid>div{grid-template-columns:1fr;gap:6px}.cs{max-height:92vh}}
+@media (prefers-reduced-motion:reduce){.cs[open]{animation:none}}
+
 /* ---------- career log + contact ---------- */
 .log{background:var(--bg);padding:clamp(60px,8vw,120px) var(--pad) 40px;display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(32px,5vw,80px)}
 .sec-k{font-size:clamp(12px,1.2vw,17px);letter-spacing:.03em;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
@@ -443,13 +484,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
       <span>BASEER</span><span class="sl">/</span><span>DCAIA EHR</span><span class="sl">/</span><span>SIGNERA</span><span class="sl">/</span><span>SALAMAH</span><span class="sl">/</span><span>MUJEEB</span><span class="sl">/</span><span>MOOJAZ</span><span class="sl">/</span><span>NATIQ</span><span class="sl">/</span><span>JOBBAT</span><span class="sl">/</span>
     </div></div></div>
     <div class="carousel flickity-carousel" id="carousel" dir="ltr" data-cursor-bubble-text="Drag">
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/qmedops.webp" alt="Q-MedOps quality platform dashboard" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t1">PATIENT SAFETY · CBAHI</span></div><div class="meta" data-i18n="meta1"><span>Q-MEDOPS</span><span>QUALITY PLATFORM</span></div></div></div>
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/baseer-fundus.webp" alt="Retinal fundus photograph analysed by Baseer" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t2">AUC 0.98 · FEDERATED</span></div><div class="meta" data-i18n="meta2"><span>BASEER</span><span>RETINAL SCREENING</span></div></div></div>
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/mujeeb.webp" alt="Mujeeb clinic voice receptionist screen" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t3">VOICE AGENT · ARABIC</span></div><div class="meta" data-i18n="meta3"><span>MUJEEB</span><span>CLINIC RECEPTIONIST</span></div></div></div>
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/salamah.webp" alt="Salamah patient-safety sign-in screen" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t4">INCIDENTS · RCA · CAPA</span></div><div class="meta" data-i18n="meta4"><span>SALAMAH</span><span>PATIENT SAFETY</span></div></div></div>
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/realestate.webp" alt="Real-estate tokenization portal home page" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t5">SOLIDITY · RWA</span></div><div class="meta" data-i18n="meta5"><span>REAL-ESTATE TOKENS</span><span>FINTECH MVP</span></div></div></div>
-      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/jobbat.webp" alt="Jobbat job-search app cover" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t6">FLUTTER · PYTHON</span></div><div class="meta" data-i18n="meta6"><span>JOBBAT</span><span>GCC JOB SEARCH</span></div></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/qmedops.webp" alt="Q-MedOps quality platform dashboard" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t1">PATIENT SAFETY · CBAHI</span></div><div class="meta" data-i18n="meta1"><span>Q-MEDOPS</span><span>QUALITY PLATFORM</span></div><button class="cs-btn" type="button" data-case="qmedops">CASE STUDY</button></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/baseer-fundus.webp" alt="Retinal fundus photograph analysed by Baseer" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t2">AUC 0.98 · FEDERATED</span></div><div class="meta" data-i18n="meta2"><span>BASEER</span><span>RETINAL SCREENING</span></div><button class="cs-btn" type="button" data-case="baseer">CASE STUDY</button></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/mujeeb.webp" alt="Mujeeb clinic voice receptionist screen" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t3">VOICE AGENT · ARABIC</span></div><div class="meta" data-i18n="meta3"><span>MUJEEB</span><span>CLINIC RECEPTIONIST</span></div><button class="cs-btn" type="button" data-case="mujeeb">CASE STUDY</button></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/salamah.webp" alt="Salamah patient-safety sign-in screen" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t4">INCIDENTS · RCA · CAPA</span></div><div class="meta" data-i18n="meta4"><span>SALAMAH</span><span>PATIENT SAFETY</span></div><button class="cs-btn" type="button" data-case="salamah">CASE STUDY</button></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/realestate.webp" alt="Real-estate tokenization portal home page" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t5">SOLIDITY · RWA</span></div><div class="meta" data-i18n="meta5"><span>REAL-ESTATE TOKENS</span><span>FINTECH MVP</span></div><button class="cs-btn" type="button" data-case="realestate">CASE STUDY</button></div></div>
+      <div class="cell"><div class="card"><div class="poster"><img src="assets/work/jobbat.webp" alt="Jobbat job-search app cover" loading="lazy" decoding="async" draggable="false"><span class="tag" data-i18n="t6">FLUTTER · PYTHON</span></div><div class="meta" data-i18n="meta6"><span>JOBBAT</span><span>GCC JOB SEARCH</span></div><button class="cs-btn" type="button" data-case="jobbat">CASE STUDY</button></div></div>
     </div>
+  </section>
+
+  <section class="words" id="words" hidden aria-label="Testimonials">
+    <div class="sec-k"><span>/ WHAT THEY SAY</span><span>APPROVED QUOTES</span></div>
+    <div class="tm"></div>
   </section>
 
   <section class="log" id="log">
@@ -489,13 +535,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-t
   </footer>
 </main>
 
+<dialog class="cs" id="case" aria-labelledby="cs-title" data-lenis-prevent>
+  <div class="cs-bar"><span class="cs-count"></span><span class="cs-nav"><button class="cs-prev" type="button"><svg class="ico fwd" aria-hidden="true" style="rotate:180deg"><use href="#i-right"/></svg></button><button class="cs-next" type="button"><svg class="ico fwd" aria-hidden="true"><use href="#i-right"/></svg></button><button class="cs-x" type="button">✕</button></span></div>
+  <div class="cs-body"></div>
+</dialog>
+
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.2.3/dist/lenis.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/flickity@2.2.1/dist/flickity.pkgd.min.js"></script>
 <!-- Bump ?v= everywhere (i18n.js and main.js here, the scene3d import in main.js) on every change: signera.org lets browsers keep .js for 4 hours. -->
-<script defer src="i18n.js?v=6"></script>
-<script defer src="main.js?v=6"></script>
+<script defer src="i18n.js?v=7"></script>
+<script defer src="cases.js?v=7"></script>
+<script defer src="main.js?v=7"></script>
 </body>
 </html>

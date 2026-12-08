@@ -85,6 +85,7 @@ $$('[data-hover-scramble]').forEach((el) => {
 
 /* ---------------- smooth scroll ---------------- */
 const lenis = new Lenis({ duration: 1 });
+window.__lenis = lenis; // cases.js pauses smooth scroll while a case study is open
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((t) => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
@@ -568,7 +569,7 @@ let loaded3D = false;
 function load3D() {
   if (loaded3D) return;
   loaded3D = true;
-  const run = () => import('./scene3d.js?v=6')
+  const run = () => import('./scene3d.js?v=7')
     .then((m) => m.initScene({ canvas: $('#gl'), stage: $('#stage'), getP: () => P, isMobile: () => mobile, reduced }))
     .catch((err) => console.warn('3D scene unavailable:', err));
   if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 200);
@@ -600,6 +601,7 @@ function setLang(to) {
   placeBoot();
   if (heroState === 'idle') typeBoot();
   buildMarquee();
+  document.dispatchEvent(new Event('langchange'));
   if (flk.isActive) { flk.resize(); transformCells(); }
   ScrollTrigger.refresh();
 }
