@@ -19,14 +19,14 @@
         name: 'Q-MedOps', kind: 'Hospital quality platform',
         problem: 'Hospital quality teams tracked clinical indicators, incident follow-ups and CBAHI accreditation evidence across separate spreadsheets and paper files, so getting ready for a survey meant weeks of collecting evidence by hand.',
         built: 'One web platform for quality management: clinical indicators, incident and CAPA follow-up, and an accreditation-readiness view mapped to CBAHI standards.',
-        role: 'Product owner and lead engineer: requirements with the quality team, architecture, build and deployment.',
+        role: '', // TODO: the user's real role on Q-MedOps (not product owner)
         results: [], ba: [],
       },
       ar: {
         name: 'Q-MedOps', kind: 'منصة جودة للمستشفيات',
         problem: 'كانت فرق الجودة في المستشفيات تتابع المؤشرات السريرية ومتابعات البلاغات وأدلة اعتماد «سباهي» في جداول وملفات ورقية منفصلة، فكان الاستعداد للزيارة التقييمية يستغرق أسابيع من جمع الأدلة يدويًا.',
         built: 'منصة ويب واحدة لإدارة الجودة: المؤشرات السريرية، ومتابعة البلاغات والإجراءات التصحيحية، ولوحة جاهزية للاعتماد مربوطة بمعايير «سباهي».',
-        role: 'مالك المنتج والمهندس الرئيسي: جمع المتطلبات مع فريق الجودة، والتصميم المعماري، والبناء، والنشر.',
+        role: '', // TODO: الدور الحقيقي في Q-MedOps
         results: [], ba: [],
       },
     },
@@ -72,14 +72,14 @@
         name: 'Salamah', kind: 'Patient-safety reporting',
         problem: 'Incident reports were written on paper or by email, root-cause analysis was rarely finished, and corrective actions were lost between departments.',
         built: 'A patient-safety system: quick incident reporting, RCA workflow, CAPA tracking with owners and due dates, and dashboards for the quality department.',
-        role: 'Product owner and lead engineer.',
+        role: '', // TODO: the user's real role on Salamah (not product owner)
         results: [], ba: [],
       },
       ar: {
         name: 'سلامة', kind: 'الإبلاغ عن حوادث سلامة المرضى',
         problem: 'كانت بلاغات الحوادث تُكتب ورقيًا أو بالبريد، ونادرًا ما يكتمل تحليل السبب الجذري، وتضيع الإجراءات التصحيحية بين الأقسام.',
         built: 'نظام لسلامة المرضى: إبلاغ سريع عن الحوادث، ومسار لتحليل السبب الجذري، ومتابعة للإجراءات التصحيحية بمسؤول وموعد لكل إجراء، ولوحات متابعة لإدارة الجودة.',
-        role: 'مالك المنتج والمهندس الرئيسي.',
+        role: '', // TODO: الدور الحقيقي في سلامة
         results: [], ba: [],
       },
     },
