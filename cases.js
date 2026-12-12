@@ -13,23 +13,6 @@
   'use strict';
 
   var CASES = {
-    qmedops: {
-      demo: '', video: '',
-      en: {
-        name: 'Q-MedOps', kind: 'Hospital quality platform',
-        problem: 'Hospital quality teams tracked clinical indicators, incident follow-ups and CBAHI accreditation evidence across separate spreadsheets and paper files, so getting ready for a survey meant weeks of collecting evidence by hand.',
-        built: 'One web platform for quality management: clinical indicators, incident and CAPA follow-up, and an accreditation-readiness view mapped to CBAHI standards.',
-        role: 'Built the entire platform end to end.',
-        results: [], ba: [],
-      },
-      ar: {
-        name: 'Q-MedOps', kind: 'منصة جودة للمستشفيات',
-        problem: 'كانت فرق الجودة في المستشفيات تتابع المؤشرات السريرية ومتابعات البلاغات وأدلة اعتماد «سباهي» في جداول وملفات ورقية منفصلة، فكان الاستعداد للزيارة التقييمية يستغرق أسابيع من جمع الأدلة يدويًا.',
-        built: 'منصة ويب واحدة لإدارة الجودة: المؤشرات السريرية، ومتابعة البلاغات والإجراءات التصحيحية، ولوحة جاهزية للاعتماد مربوطة بمعايير «سباهي».',
-        role: 'بنيتُ المنصة كاملةً من البداية إلى النهاية.',
-        results: [], ba: [],
-      },
-    },
     baseer: {
       demo: '', video: '',
       en: {
@@ -63,23 +46,6 @@
         problem: 'كانت عيادة أسنان تفقد مكالمات في أوقات الذروة وبعد الإغلاق، وكان الموظفون يقضون يومهم في الإجابة عن الأسئلة نفسها حول الأسعار والتأمين والمواعيد المتاحة.',
         built: 'وكيل صوتي عربي يرد على هاتف العيادة: يشرح الأسعار وتغطية التأمين، ويحجز المواعيد مباشرة في الجدول.',
         role: 'صممت الوكيل وبنيته: مسار المكالمة، وقاعدة المعرفة، والربط بنظام الحجز، وضوابط الأمان.',
-        results: [], ba: [],
-      },
-    },
-    salamah: {
-      demo: '', video: '',
-      en: {
-        name: 'Salamah', kind: 'Patient-safety reporting',
-        problem: 'Incident reports were written on paper or by email, root-cause analysis was rarely finished, and corrective actions were lost between departments.',
-        built: 'A patient-safety system: quick incident reporting, RCA workflow, CAPA tracking with owners and due dates, and dashboards for the quality department.',
-        role: 'Built the entire system end to end.',
-        results: [], ba: [],
-      },
-      ar: {
-        name: 'سلامة', kind: 'الإبلاغ عن حوادث سلامة المرضى',
-        problem: 'كانت بلاغات الحوادث تُكتب ورقيًا أو بالبريد، ونادرًا ما يكتمل تحليل السبب الجذري، وتضيع الإجراءات التصحيحية بين الأقسام.',
-        built: 'نظام لسلامة المرضى: إبلاغ سريع عن الحوادث، ومسار لتحليل السبب الجذري، ومتابعة للإجراءات التصحيحية بمسؤول وموعد لكل إجراء، ولوحات متابعة لإدارة الجودة.',
-        role: 'بنيتُ النظام كاملًا من البداية إلى النهاية.',
         results: [], ba: [],
       },
     },
